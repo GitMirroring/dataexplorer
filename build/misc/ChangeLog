@@ -1,5 +1,12 @@
 Development history / change log, please read from bottom up
 
+Version 4.0.9 - xx yyy 2026
+Generic changes/fixes 
+	* 
+	
+Device specific changes/fixes
+	* JetiAdapter - integrate patch to fix bug if a sensor does not declare itself in log
+
 Version 4.0.8 - 15 Nov 2026
 Generic changes/fixes 
 	* correct the bold display of time line numbers while required

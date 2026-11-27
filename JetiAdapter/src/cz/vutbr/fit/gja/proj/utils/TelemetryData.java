@@ -1076,6 +1076,15 @@ public class TelemetryData {
 				unit = param;
 				TelemetryVar var = new TelemetryVar(paramId, label, unit);
 				TelemetrySensor s = this.getSensor(deviceId);
+				if (s == null) {
+					// Telemetry variable for undeclared Sensor
+					// Add unknown sensor to be able to parse its Variables
+					TelemetrySensor sensor = new TelemetrySensor(deviceId, "Unknown Sensor");
+					if (this.data.add(sensor)){
+						if (TelemetryData.log.isLoggable(Level.WARNING)) TelemetryData.log.log(Level.WARNING, "adding undeclared sensor deviceId=" + deviceId);
+						s = sensor;
+					}
+				}
 				if (s != null) {
 					if (TelemetryData.log.isLoggable(Level.INFO)) TelemetryData.log.log(Level.INFO, String.format("%d add variable %s[%s] ID=%d", deviceId, var.name, unit, paramId));
 					s.addVariable(var);
