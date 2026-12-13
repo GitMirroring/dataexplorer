@@ -6,6 +6,7 @@ Generic changes/fixes
 	
 Device specific changes/fixes
 	* JetiAdapter - integrate patch to fix bug if a sensor does not declare itself in log
+	* SM UniTest2 - add initial support
 
 Version 4.0.8 - 15 Nov 2026
 Generic changes/fixes 

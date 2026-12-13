@@ -302,6 +302,7 @@
 		<ant antfile="build.xml" target="clean" dir="EastTester" inheritall="true" />
 		<ant antfile="build.xml" target="clean" dir="Schulze" inheritall="true" />
 		<ant antfile="build.xml" target="clean" dir="Tasi" inheritall="true" />
+		<ant antfile="build.xml" target="clean" dir="UniTest2" inheritall="true" />
 		<!-- add new device here -->
 	</target>
 
@@ -592,6 +593,7 @@
 		<ant antfile="build.xml" target="package" dir="EastTester" inheritall="true" />
 		<ant antfile="build.xml" target="package" dir="Schulze" inheritall="true" />
 		<ant antfile="build.xml" target="package" dir="Tasi" inheritall="true" />
+		<ant antfile="build.xml" target="package" dir="UniTest2" inheritall="true" />
 		<!-- add new device here -->
 	</target>
 
@@ -643,6 +645,7 @@
 		<ant antfile="build.xml" target="nonui_package" dir="EastTester" inheritall="true" />
 		<ant antfile="build.xml" target="nonui_package" dir="Schulze" inheritall="true" />
 		<ant antfile="build.xml" target="nonui_package" dir="Tasi" inheritall="true" />
+		<ant antfile="build.xml" target="nonui_package" dir="UniTest2" inheritall="true" />
 		<!-- add new device here -->
 	</target>
 
@@ -693,6 +696,7 @@
 			<include name="EastTester/build/*.jar" />
 			<include name="Schulze/build/*.jar" />
 			<include name="Tasi/build/*.jar" />
+			<include name="UniTest2/build/*.jar" />
 			<!-- add new device here -->
 		</patternset>
 	</fileset>
@@ -745,6 +749,7 @@
 			<include name="EastTester/build/*NonUi*.jar" />
 			<include name="Schulze/build/*NonUi*.jar" />
 			<include name="Tasi/build/*NonUi*.jar" />
+			<include name="UniTest2/build/*NonUi*.jar" />
 			<!-- add new device here -->
 		</patternset>
 	</fileset>
