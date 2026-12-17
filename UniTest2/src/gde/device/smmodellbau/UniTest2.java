@@ -58,6 +58,7 @@ public class UniTest2 extends DeviceConfiguration implements IDevice {
 	final DataExplorer				application;
 	final Channels						channels;
 	final UniTest2SerialPort	serialPort;
+	final UniTest2Dialog			dialog;
 	
 	protected UniTest2LiveGatherer liveThread;
 
@@ -99,6 +100,7 @@ public class UniTest2 extends DeviceConfiguration implements IDevice {
 		this.application = DataExplorer.getInstance();
 		this.serialPort = this.application != null ? new UniTest2SerialPort(this, this.application) : new UniTest2SerialPort(this, null);
 		this.channels = Channels.getInstance();
+		this.dialog = new UniTest2Dialog(this.application.getShell(), this);
 		
 		if (this.application.getMenuToolBar() != null) {
 			for (DataBlockType.Format format : this.getDataBlockType().getFormat()) {
@@ -121,6 +123,7 @@ public class UniTest2 extends DeviceConfiguration implements IDevice {
 		this.application = DataExplorer.getInstance();
 		this.serialPort = this.application != null ? new UniTest2SerialPort(this, this.application) : new UniTest2SerialPort(this, null);
 		this.channels = Channels.getInstance();
+		this.dialog = new UniTest2Dialog(this.application.getShell(), this);
 		
 		if (this.application.getMenuToolBar() != null) {
 			for (DataBlockType.Format format : this.getDataBlockType().getFormat()) {
@@ -130,6 +133,14 @@ public class UniTest2 extends DeviceConfiguration implements IDevice {
 				this.configureSerialPortMenu(DeviceCommPort.ICON_SET_START_STOP, Messages.getString(MessageIds.GDE_MSGT2500), Messages.getString(MessageIds.GDE_MSGT2501));
 			}
 		}
+	}
+
+	/**
+	 * @return the dialog
+	 */
+	@Override
+	public UniTest2Dialog getDialog() {
+		return this.dialog;
 	}
 
 	/**
