@@ -137,8 +137,11 @@ public class UniTest2LiveGatherer extends Thread {
 					log.log(Level.OFF, "time_ms = " + time_ms + " data set = " + dataSetNumber + " / " +this.channel.getNextRecordSetNumber());
 					
 					if (time_ms == 0 && dataSetNumber == this.channel.getNextRecordSetNumber()) {
+						this.device.makeInActiveDisplayable(recordSet);
+						recordSet.syncScaleOfSyncableRecords();
+						this.application.updateAllTabs(true, true);
+						
 						recordSetKey = this.channel.getNextRecordSetNumber() + this.device.getRecordSetStemNameReplacement();
-
 						this.channel.put(recordSetKey, RecordSet.createRecordSet(recordSetKey, this.device, this.channelNumber, true, false, true));
 						if (log.isLoggable(Level.FINE)) log.log(Level.FINE, recordSetKey + " created for channel " + this.channel.getName()); //$NON-NLS-1$
 						recordSet = this.channel.get(recordSetKey);
@@ -157,9 +160,11 @@ public class UniTest2LiveGatherer extends Thread {
 						UniTest2LiveGatherer.this.isSwitchedRecordSet = true;
 					}
 
-					if (++measurementCount % 5 == 0) {
-						UniTest2LiveGatherer.this.device.updateVisibilityStatus(recordSet, true);
+					if (++measurementCount % 10 == 0) {
+						this.device.makeInActiveDisplayable(recordSet);
+						this.application.updateAllTabs(true, true);
 					}
+					
 					if (recordSet.isChildOfActiveChannel() && recordSet.equals(UniTest2LiveGatherer.this.channels.getActiveChannel().getActiveRecordSet())) {
 						UniTest2LiveGatherer.this.application.updateAllTabs(false);
 					}
@@ -187,8 +192,12 @@ public class UniTest2LiveGatherer extends Thread {
 					this.application.openMessageDialog(message);
 					return;
 				}
-				if (log.isLoggable(Level.FINE)) log.log(Level.FINE, "======> exit"); //$NON-NLS-1$
+				this.device.makeInActiveDisplayable(recordSet);
+				this.application.updateAllTabs(true, true);
 			}
+			this.device.makeInActiveDisplayable(recordSet);
+			this.application.updateAllTabs(true, true);
+			if (log.isLoggable(Level.FINE)) log.log(Level.FINE, "======> exit"); //$NON-NLS-1$
 		}
 		catch (Exception e) {
 			log.log(Level.WARNING, e.getMessage(), e);

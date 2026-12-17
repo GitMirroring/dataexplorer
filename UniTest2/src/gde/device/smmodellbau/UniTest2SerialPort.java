@@ -38,7 +38,6 @@ public class UniTest2SerialPort extends DeviceCommPort {
 	private final UniTest2						device;
 	private final int									DATA_LENGTH_BYTES;
 	private final int									TIME_OUT_MS;
-	private final int									STABLE_INDEX;
 	private final byte[]							LINE_ENDING = new byte[2];
 	private final String							separator;
 	private final int 								numValues;
@@ -53,7 +52,6 @@ public class UniTest2SerialPort extends DeviceCommPort {
 		this.device = (UniTest2) currentDevice;
 		DATA_LENGTH_BYTES = currentDevice.getDataBlockSize(InputTypes.SERIAL_IO);
 		TIME_OUT_MS = currentDevice.getDeviceConfiguration().getReadTimeOut();
-		STABLE_INDEX = currentDevice.getDeviceConfiguration().getReadStableIndex();
 		LINE_ENDING[0] = currentDevice.getDataBlockEnding()[0];
 		LINE_ENDING[1] = currentDevice.getDataBlockEnding()[1];
 		this.separator = GDE.STRING_EMPTY + this.device.getDataBlockSeparator().value();
@@ -73,7 +71,7 @@ public class UniTest2SerialPort extends DeviceCommPort {
 			try {
 				readBuffer = this.read(readBuffer, TIME_OUT_MS);				
 				log.log(Level.OFF, StringHelper.byte2CharString(readBuffer, DATA_LENGTH_BYTES));
-				if (new String(readBuffer).split(separator).length != this.numValues + 3)
+				if (new String(readBuffer).split(separator).length != this.numValues)
 					return queryLiveData();
 			}
 			catch (Exception e) {

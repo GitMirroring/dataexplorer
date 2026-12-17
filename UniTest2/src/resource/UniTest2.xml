@@ -59,6 +59,10 @@
 	            <unit>1/min</unit>
 	            <active>true</active>
 	            <statistics sigma="false" avg="false" max="true" min="true"/>
+	            <property description="(LogView Konformität)" type="Double" value="0.0" name="offset"/>
+	            <property description="(LogView Konformität)" type="Double" value="1.0" name="factor"/>
+	            <property description="Anzahl Motore ? (LogView Konformität)" type="Integer" value="1" name="number_motor"/>
+	            <property description="Drehzahlfaktor ? (LogView Konformität)" type="Double" value="1.0" name="revolution_factor"/>
 	        </Measurement>
 	        <Measurement>
 	            <name>capacity</name>
@@ -68,9 +72,9 @@
 	            <statistics sigma="false" avg="false" max="true" min="true"/>
 	        </Measurement>
 	        <Measurement>
-	            <name>power</name>
-	            <symbol>P</symbol>
-	            <unit>W</unit>
+	            <name>energy</name>
+	            <symbol>E</symbol>
+	            <unit>Wh</unit>
 	            <active>true</active>
 	            <statistics sigma="false" avg="false" max="true" min="true"/>
 	        </Measurement>
@@ -82,18 +86,38 @@
 	            <statistics sigma="true" avg="true" max="true" min="true"/>
 	        </Measurement>
 	        <Measurement>
-	            <name>voltage A2</name>
-	            <symbol>UA1</symbol>
+	            <name>Analog A2</name>
+	            <symbol>UA2</symbol>
 	            <unit>mV</unit>
 	            <active>true</active>
 	            <statistics sigma="true" avg="true" max="true" min="true"/>
 	        </Measurement>
 	        <Measurement>
-	            <name>force</name>
-	            <symbol>F</symbol>
+	            <name>weighing_force</name>
+	            <symbol>f</symbol>
 	            <unit>g</unit>
 	            <active>true</active>
 	            <statistics sigma="true" avg="true" max="true" min="true"/>
+	        </Measurement>
+	        <Measurement>
+	            <name>power</name>
+	            <symbol>P</symbol>
+	            <unit>W</unit>
+	            <statistics sigma="true" avg="true" max="true" min="true"/>
+	        </Measurement>
+	        <Measurement>
+	            <name>efficiency</name>
+	            <symbol>eta</symbol>
+	            <unit>%</unit>
+	            <statistics sigma="true" avg="true" max="true" min="true"/>
+	            <property description="Propellerdrehzahl bei 100 W" type="Integer" value="3400" name="prop_n100W"/>
+	        </Measurement>
+	        <Measurement>
+	            <name>cell_voltage</name>
+	            <symbol>Uc</symbol>
+	            <unit>V</unit>
+	            <statistics sigma="true" avg="true" max="true" min="true"/>
+	            <property description="Number of cells battery pack" type="Integer" value="3" name="number_cells"/>
 	        </Measurement>
 	    </Channel>
 	</Channels>

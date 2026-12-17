@@ -43,6 +43,7 @@ import gde.device.smmodellbau.unitest2.MessageIds;
 import gde.exception.ApplicationConfigurationException;
 import gde.exception.DataInconsitsentException;
 import gde.exception.SerialPortException;
+import gde.io.LogViewReader;
 import gde.log.Level;
 import gde.messages.Messages;
 import gde.ui.DataExplorer;
@@ -62,6 +63,28 @@ public class UniTest2 extends DeviceConfiguration implements IDevice {
 
 	protected boolean								isFileIO		= false;
 	protected boolean								isSerialIO	= false;
+	
+	public static final String	LOV_N_100_W = "n100W="; //$NON-NLS-1$
+	public static final String	LOV_CURRENT_OFFSET = "Stromoffset="; //$NON-NLS-1$
+	public static final String	LOV_NUMBER_MOTOR = "AnzahlMotoren="; //$NON-NLS-1$
+	public static final String	LOV_NUMBER_CELLS = "AnzahlZellen="; //$NON-NLS-1$
+	public static final String	LOV_RPM2_FACTOR = "DrehzahlFaktor="; //$NON-NLS-1$
+	public static final String	LOV_CURRENT_INVERT = "StromInvertieren="; //$NON-NLS-1$
+	public static final String	LOV_RPM_CHECKED = "RpmChecked="; //$NON-NLS-1$
+	public static final String	LOV_RPM_NAME = "RpmName="; //$NON-NLS-1$
+	public static final String	LOV_RPM_UNIT = "RpmEinheit="; //$NON-NLS-1$
+	public static final String	LOV_RPM_OFFSET = "RpmOffset="; //$NON-NLS-1$
+	public static final String	LOV_RPM_FACTOR = "RpmFaktor="; //$NON-NLS-1$
+
+	public final static String		NUMBER_CELLS							= MeasurementPropertyTypes.NUMBER_CELLS.value();
+	public final static String		PROP_N_100_W							= MeasurementPropertyTypes.PROP_N_100_W.value();
+
+	public final static String		IS_INVERT_CURRENT					= MeasurementPropertyTypes.IS_INVERT_CURRENT.value();
+	public final static String		CURRENT_OFFSET						= IDevice.OFFSET;
+
+	public final static String		NUMBER_MOTOR							= MeasurementPropertyTypes.NUMBER_MOTOR.value();
+	public final static String		REVOLUTION_FACTOR					= MeasurementPropertyTypes.REVOLUTION_FACTOR.value();
+	public final static String		RPM_FACTOR								= IDevice.FACTOR;
 
 	/**
 	 * @param xmlFileName
@@ -115,8 +138,21 @@ public class UniTest2 extends DeviceConfiguration implements IDevice {
 	 * @return lov2osdMap same reference as input parameter
 	 */
 	public HashMap<String, String> getLovKeyMappings(HashMap<String, String> lov2osdMap) {
-		// TODO Auto-generated method stub
-		return null;
+		lov2osdMap.put(LOV_CURRENT_OFFSET, CURRENT_OFFSET + "=_" + "DOUBLE"); //$NON-NLS-1$ //$NON-NLS-2$
+		lov2osdMap.put(LOV_CURRENT_INVERT, IS_INVERT_CURRENT	+ "=_" + "BOOLEAN"); //$NON-NLS-1$ //$NON-NLS-2$
+
+		lov2osdMap.put(LOV_NUMBER_CELLS, NUMBER_CELLS + "=_" + "INTEGER"); //$NON-NLS-1$ //$NON-NLS-2$
+
+		lov2osdMap.put(LOV_RPM_CHECKED, 	Record.IS_ACTIVE	+ "=_" + "BOOLEAN"); //$NON-NLS-1$ //$NON-NLS-2$
+		//lov2osdMap.put(LOV_RPM_NAME, 			Record.NAME);
+		//lov2osdMap.put(LOV_RPM_UNIT, 			Record.UNIT);
+		lov2osdMap.put(LOV_RPM_OFFSET, 		IDevice.OFFSET 		+ "=_" + "DOUBLE"); //$NON-NLS-1$ //$NON-NLS-2$
+		lov2osdMap.put(LOV_RPM_FACTOR, 		IDevice.FACTOR 		+ "=_" + "DOUBLE"); //$NON-NLS-1$ //$NON-NLS-2$
+		lov2osdMap.put(LOV_NUMBER_MOTOR, 	NUMBER_MOTOR);
+		lov2osdMap.put(LOV_RPM2_FACTOR, 	REVOLUTION_FACTOR + "=_" + "DOUBLE"); //$NON-NLS-1$ //$NON-NLS-2$
+		lov2osdMap.put(LOV_N_100_W, 			PROP_N_100_W			+ "=_" + "INTEGER"); //$NON-NLS-1$ //$NON-NLS-2$
+		
+		return lov2osdMap;
 	}
 
 	/**
@@ -135,8 +171,7 @@ public class UniTest2 extends DeviceConfiguration implements IDevice {
 	 * get LogView data bytes size, as far as known modulo 16 and depends on the bytes received from device
 	 */
 	public int getLovDataByteSize() {
-		// TODO Auto-generated method stub
-		return 0;
+		return 76;
 	}
 
 	/**
@@ -146,13 +181,26 @@ public class UniTest2 extends DeviceConfiguration implements IDevice {
 	 * @param dataBuffer byte arrax with the data to be converted
 	 */
 	public int[] convertDataBytes(int[] points, byte[] dataBuffer) {
+		log.log(Level.OFF, StringHelper.byte2CharString(dataBuffer, dataBuffer.length));
 		String[] splitedData = new String(dataBuffer).split(GDE.STRING_EMPTY + this.getDataBlockSeparator().value());
-		String tmpValue;
-		for (int i=2; i<splitedData.length-1; ++i) {
-			tmpValue = splitedData[i].replace(GDE.STRING_BLANK, GDE.STRING_EMPTY).replace(',','.');
-			points[i-2] = tmpValue.length() != 0 ? (int) (Double.parseDouble(tmpValue) * 1000) : 0;
+		String[] splitedDataComma = new String(dataBuffer).split(",");
+		if (splitedData.length <= 11 && splitedDataComma.length <= 8) {
+			String tmpValue;
+			for (int i = 2; i < splitedData.length - 1; ++i) {
+				tmpValue = splitedData[i].replace(GDE.STRING_BLANK, GDE.STRING_EMPTY).replace(',', '.');
+				try {
+					points[i - 2] = tmpValue.length() != 0 ? (int) (Double.parseDouble(tmpValue) * 1000) : 0;
+				}
+				catch (NumberFormatException e) {
+					// TODO Auto-generated catch block
+					e.printStackTrace();
+				}
+			}
+			log.log(Level.OFF, StringHelper.arrayToString(points));
 		}
-		log.log(Level.OFF, StringHelper.arrayToString(points));
+		else {
+			log.log(Level.WARNING, "skip line" + StringHelper.arrayToString(splitedData));
+		}
 		return points;
 	}
 
@@ -191,7 +239,7 @@ public class UniTest2 extends DeviceConfiguration implements IDevice {
 			log.log(Level.FINER, i + " i*dataBufferSize+timeStampBufferSize = " + i * dataBufferSize + timeStampBufferSize); //$NON-NLS-1$
 			System.arraycopy(dataBuffer, i * dataBufferSize + timeStampBufferSize, convertBuffer, 0, dataBufferSize);
 
-			//0=Voltage, 1=Current, 2=RPM 3=Capacity, 4=Power, 5=temperature, 6=voltage A2, 7=force
+			//0=Voltage, 1=Current, 2=RPM 3=Capacity, 4=Energy, 5=Temperature, 6=Analog A2, 7=WeightingForce 8=Power 9=Efficiency 10=cell_voltage
 			for (int j = 0; j < points.length; j++) {
 				points[j] = (((convertBuffer[0 + (j * 4)] & 0xff) << 24) + ((convertBuffer[1 + (j * 4)] & 0xff) << 16) + ((convertBuffer[2 + (j * 4)] & 0xff) << 8) + ((convertBuffer[3 + (j * 4)] & 0xff) << 0));
 			}
@@ -204,6 +252,7 @@ public class UniTest2 extends DeviceConfiguration implements IDevice {
 			if (doUpdateProgressBar && i % 50 == 0) this.application.setProgress(((++progressCycle * 5000) / recordDataSize), sThreadId);
 		}
 		if (doUpdateProgressBar) this.application.setProgress(100, sThreadId);
+		this.makeInActiveDisplayable(recordSet);
 		recordSet.syncScaleOfSyncableRecords();
 		}
 
@@ -218,8 +267,34 @@ public class UniTest2 extends DeviceConfiguration implements IDevice {
 	 * @param doUpdateProgressBar
 	 */
 	public void addConvertedLovDataBufferAsRawDataPoints(RecordSet recordSet, byte[] dataBuffer, int recordDataSize, boolean doUpdateProgressBar) throws DataInconsitsentException {
-		// TODO Auto-generated method stub
+		int deviceDataBufferSize = 71; // const.
+		int lovDataSize = this.getLovDataByteSize();
+		int[] points = new int[recordSet.getNoneCalculationRecordNames().length];
+		String sThreadId = String.format("%06d", Thread.currentThread().threadId());
+		int progressCycle = 0;
+		int offset = 0;
+		byte[] sizeBuffer = new byte[4];
+		byte[] convertBuffer = new byte[lovDataSize];
 
+		// none constant time steps
+		if (doUpdateProgressBar) this.application.setProgress(progressCycle, sThreadId);
+		byte[] timeBuffer = new byte[6];
+		for (int i = 0; i < recordDataSize; i++) {
+			System.arraycopy(dataBuffer, offset+4, timeBuffer, 0, timeBuffer.length);
+			long timeStamp = Long.parseLong(new String(timeBuffer).trim().replace(GDE.STRING_COMMA, GDE.STRING_EMPTY)) * 100;
+			log.log(Level.OFF, "timeStamp [msec] " + timeStamp);
+
+			System.arraycopy(dataBuffer, offset, sizeBuffer, 0, 4);
+			lovDataSize = 4 + LogViewReader.parse2Int(sizeBuffer);
+			System.arraycopy(dataBuffer, offset + 4, convertBuffer, 0, deviceDataBufferSize);
+			recordSet.addNoneCalculationRecordsPoints(convertDataBytes(points, convertBuffer), timeStamp);
+			offset += lovDataSize;
+
+			if (doUpdateProgressBar && i % 50 == 0) this.application.setProgress(((++progressCycle * 5000) / recordDataSize), sThreadId);
+		}
+		if (doUpdateProgressBar) this.application.setProgress(100, sThreadId);
+		this.makeInActiveDisplayable(recordSet);
+		recordSet.syncScaleOfSyncableRecords();
 	}
 
 	/**
@@ -234,24 +309,7 @@ public class UniTest2 extends DeviceConfiguration implements IDevice {
 				double offset = record.getOffset(); // != 0 if curve has an defined offset
 				double reduction = record.getReduction();
 				double factor = record.getFactor(); // != 1 if a unit translation is required
-				//0=Voltage, 1=Current, 2=RPM 3=Capacity, 4=Power, 5=temperature, 6=voltage A2, 7=force
-				if (record.getOrdinal() == 15) { //15=Altitude
-					PropertyType property = record.getProperty(MeasurementPropertyTypes.DO_SUBTRACT_FIRST.value());
-					boolean subtractFirst = property != null ? Boolean.valueOf(property.getValue()).booleanValue() : false;
-					property = record.getProperty(MeasurementPropertyTypes.DO_SUBTRACT_LAST.value());
-					boolean subtractLast = property != null ? Boolean.valueOf(property.getValue()).booleanValue() : false;
-					try {
-						if (subtractFirst) {
-							reduction = record.getFirst() / 1000.0;
-						}
-						else if (subtractLast) {
-							reduction = record.getLast() / 1000.0;
-						}
-					}
-					catch (Throwable e) {
-						log.log(Level.SEVERE, record.getParent().getName() + " " + record.getName() + " " + e.getMessage());
-					}
-				}
+				//0=Voltage, 1=Current, 2=RPM 3=Capacity, 4=Energy, 5=Temperature, 6=Analog A2, 7=WeightingForce 8=Power 9=Efficiency 10=cell_voltage
 				dataTableRow[index + 1] = record.getDecimalFormat().format((offset + ((record.realGet(rowIndex) / 1000.0) - reduction) * factor));
 				++index;
 			}
@@ -272,25 +330,7 @@ public class UniTest2 extends DeviceConfiguration implements IDevice {
 		double offset = record.getOffset(); // != 0 if a unit translation is required
 		double reduction = record.getReduction(); // != 0 if a unit translation is required
 
-		//0=Voltage, 1=Current, 2=RPM 3=Capacity, 4=Power, 5=temperature, 6=voltage A2, 7=force
-		if (record.getOrdinal() == 15) { //15=Altitude
-			PropertyType property = record.getProperty(MeasurementPropertyTypes.DO_SUBTRACT_FIRST.value());
-			boolean subtractFirst = property != null ? Boolean.valueOf(property.getValue()).booleanValue() : false;
-			property = record.getProperty(MeasurementPropertyTypes.DO_SUBTRACT_LAST.value());
-			boolean subtractLast = property != null ? Boolean.valueOf(property.getValue()).booleanValue() : false;
-			try {
-				if (subtractFirst) {
-					reduction = record.getFirst() / 1000.0;
-				}
-				else if (subtractLast) {
-					reduction = record.getLast() / 1000.0;
-				}
-			}
-			catch (Throwable e) {
-				log.log(Level.SEVERE, record.getAbstractParent().getName() + " " + record.getName() + " " + e.getMessage());
-			}
-		}
-
+		//0=Voltage, 1=Current, 2=RPM 3=Capacity, 4=Energy, 5=Temperature, 6=Analog A2, 7=WeightingForce 8=Power 9=Efficiency 10=cell_voltage
 		double newValue = (value - reduction) * factor + offset;
 
 		log.log(Level.FINE, "for " + record.getName() + " in value = " + value + " out value = " + newValue); //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
@@ -306,25 +346,7 @@ public class UniTest2 extends DeviceConfiguration implements IDevice {
 		double offset = record.getOffset(); // != 0 if a unit translation is required
 		double reduction = record.getReduction(); // != 0 if a unit translation is required
 
-		//0=Voltage, 1=Current, 2=RPM 3=Capacity, 4=Power, 5=temperature, 6=voltage A2, 7=force
-		if (record.getOrdinal() == 15) { //15=Altitude
-			PropertyType property = record.getProperty(MeasurementPropertyTypes.DO_SUBTRACT_FIRST.value());
-			boolean subtractFirst = property != null ? Boolean.valueOf(property.getValue()).booleanValue() : false;
-			property = record.getProperty(MeasurementPropertyTypes.DO_SUBTRACT_LAST.value());
-			boolean subtractLast = property != null ? Boolean.valueOf(property.getValue()).booleanValue() : false;
-			try {
-				if (subtractFirst) {
-					reduction = record.getFirst() / 1000.0;
-				}
-				else if (subtractLast) {
-					reduction = record.getLast() / 1000.0;
-				}
-			}
-			catch (Throwable e) {
-				log.log(Level.SEVERE, record.getAbstractParent().getName() + " " + record.getName() + " " + e.getMessage());
-			}
-		}
-
+		//0=Voltage, 1=Current, 2=RPM 3=Capacity, 4=Energy, 5=Temperature, 6=Analog A2, 7=WeightingForce 8=Power 9=Efficiency 10=cell_voltage
 		double newValue = (value - offset) / factor + reduction;
 
 		log.log(Level.FINE, "for " + record.getName() + " in value = " + value + " out value = " + newValue); //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
@@ -337,40 +359,76 @@ public class UniTest2 extends DeviceConfiguration implements IDevice {
 	 */
 	public void makeInActiveDisplayable(RecordSet recordSet) {
 		//do not forget to make record displayable -> record.setDisplayable(true);
-		// calculate the values required
-		//0=Voltage, 1=Current, 2=RPM 3=Capacity, 4=Power, 5=temperature, 6=voltage A2, 7=force
+		//calculate the values required
+		//0=Voltage, 1=Current, 2=RPM 3=Capacity, 4=Energy, 5=Temperature, 6=Analog A2, 7=WeightingForce 8=Power 9=Efficiency 10=cell_voltage
+		
+		Record record = recordSet.get(8); //8=power
+		if (log.isLoggable(Level.FINE))
+			log.log(Level.FINE, "start data calculation for record = " + record.getName()); //$NON-NLS-1$
+		record.setDisplayable(false);
+		record.clear();
+		Record recordVoltage = recordSet.get(0); // 0=voltage
+		Record recordCurrent = recordSet.get(1); // 1=current
+		for (int i = 0; i < recordVoltage.size(); i++) {
+			record.add(Double.valueOf(1.0 * recordVoltage.get(i) * recordCurrent.get(i) / 1000.0).intValue());
+			if (log.isLoggable(Level.FINEST)) log.log(Level.FINEST, "adding value = " + record.get(i)); //$NON-NLS-1$
+		}
+		if (recordVoltage.isDisplayable() && recordCurrent.isDisplayable()) {
+			record.setDisplayable(true);
+		}
 
-//		Record record = recordSet.get(14); // 14=efficiency
-//		if (log.isLoggable(Level.FINE)) log.log(Level.FINE, "start data calculation for record = " + record.getName()); //$NON-NLS-1$
-//		Record recordRevolution = recordSet.get(13); // 13=revolution
-//		Record recordPower = recordSet.get(4); // 4=Power [w]
-//		PropertyType property = record.getProperty(MeasurementPropertyTypes.PROP_N_100_W.value());
-//		int prop_n100W = property != null ? Integer.valueOf(property.getValue()) : 10000;
-//		property = recordRevolution.getProperty(MeasurementPropertyTypes.NUMBER_MOTOR.value());
-//		double numberMotor = property != null ? Double.valueOf(property.getValue()).doubleValue() : 1.0;
-//		Record recordVoltage = recordSet.get(1); // 1=voltage
-//		Record recordCurrent = recordSet.get(2); // 2=Current
-//		Record recordA1 = recordSet.get(11); // 11=A1 -> torque
-//		double eta = 0.;
-//		for (int i = 0; i < recordRevolution.size(); i++) {
-//			if (i > 1 && recordRevolution.get(i)> 100000 && recordCurrent.get(i) > 3000) { //100 1/min && 3A
-//				if (prop_n100W == 99999) { // A1 -> torque
-//					eta = (2 * Math.PI * (this.translateValue(recordA1, recordA1.get(i) / 1000.)) * (recordRevolution.get(i) / 1000.)) / ((recordVoltage.get(i) / 1000.) * (recordCurrent.get(i) / 1000.) * 60.);
-//					log.log(Level.INFO, String.format("(2 * %4.3f * %3.1fNcm * %5.0frpm) / (%3.1fV * %3.1fA * 60 * 100) = %4.2f", Math.PI, (this.translateValue(recordA1, recordA1.get(i) / 1000.)), (recordRevolution.get(i) / 1000.), (recordVoltage.get(i) / 1000.), (recordCurrent.get(i) / 1000.), eta));
-//				}
-//				else {
-//					double motorPower = Math.pow(((recordRevolution.get(i) / numberMotor) / 1000.0 * 4.64) / prop_n100W, 3) * 1000.0;
-//					eta = motorPower * 100.0 / recordPower.get(i);
-//					eta = eta > 100 && i > 1 ? record.get(i-1)/1000.0 : eta < 0 ? 0 : eta;
-//					if (log.isLoggable(Level.FINER))
-//						log.log(Level.FINER, String.format("current=%5.1f; recordRevolution=%5.0f; recordPower=%6.2f; motorPower=%6.2f eta=%5.1f", recordCurrent.get(i)/1000.0, recordRevolution.get(i)/1000.0, recordPower.get(i)/1000.0, motorPower/1000.0, eta));
-//				}
-//				record.set(i, Double.valueOf(eta * 1000).intValue());
-//				record.setDisplayable(true);
-//			}
-//			else record.set(i, 0);
-//			if (log.isLoggable(Level.FINEST)) log.log(Level.FINEST, "adding value = " + record.get(i)); //$NON-NLS-1$
-//		}
+		record = recordSet.get(9); // 9=efficiency
+		if (log.isLoggable(Level.FINE)) log.log(Level.FINE, "start data calculation for record = " + record.getName()); //$NON-NLS-1$
+		record.setDisplayable(false);
+		record.clear();
+		Record recordRevolution = recordSet.get(2); // 2=revolution
+		Record recordPower = recordSet.get(8); // 8=Power [w]
+		PropertyType property = record.getProperty(MeasurementPropertyTypes.PROP_N_100_W.value());
+		int prop_n100W = property != null ? Integer.valueOf(property.getValue()) : 10000;
+		property = recordRevolution.getProperty(MeasurementPropertyTypes.NUMBER_MOTOR.value());
+		double numberMotor = property != null ? Double.valueOf(property.getValue()).doubleValue() : 1.0;
+		//Record recordVoltage = recordSet.get(0); // 0=voltage
+		//Record recordCurrent = recordSet.get(1); // 1=Current
+		Record recordWeightingForce = recordSet.get(7); // 7=weighting_force
+		double eta = 0.;
+		for (int i = 0; i < recordRevolution.size(); i++) {
+			if (i > 1 && recordRevolution.get(i) > 100000 && recordCurrent.get(i) > 1000) { //100 1/min && 3A
+				if (prop_n100W == 99999) { // recordWeightingForce -> torque
+					eta = (2 * Math.PI * (this.translateValue(recordWeightingForce, recordWeightingForce.get(i) / 1000.)) * (recordRevolution.get(i) / 1000.)) / ((recordVoltage.get(i) / 1000.) * (recordCurrent.get(i) / 1000.) * 60.);
+					log.log(Level.INFO, String.format("(2 * %4.3f * %3.1fNcm * %5.0frpm) / (%3.1fV * %3.1fA * 60 * 100) = %4.2f", Math.PI, (this.translateValue(recordWeightingForce, recordWeightingForce.get(i) / 1000.)), (recordRevolution.get(i) / 1000.), (recordVoltage.get(i) / 1000.), (recordCurrent.get(i) / 1000.), eta));
+				}
+				else {
+					double motorPower = Math.pow(((recordRevolution.get(i) / numberMotor) / 1000.0 * 4.64) / prop_n100W, 3) * 1000.0;
+					eta = motorPower * 100.0 / recordPower.get(i);
+					eta = eta > 100 && i > 1 ? record.get(i-1)/1000.0 : eta < 0 ? 0 : eta;
+					if (log.isLoggable(Level.FINER))
+						log.log(Level.FINER, String.format("current=%5.1f; recordRevolution=%5.0f; recordPower=%6.2f; motorPower=%6.2f eta=%5.1f", recordCurrent.get(i)/1000.0, recordRevolution.get(i)/1000.0, recordPower.get(i)/1000.0, motorPower/1000.0, eta));
+				}
+				record.add(Double.valueOf(eta * 1000).intValue());
+				record.setDisplayable(true);
+			}
+			else record.add(0);
+			if (log.isLoggable(Level.FINEST)) log.log(Level.FINEST, "adding value = " + record.get(i)); //$NON-NLS-1$
+		}
+		
+
+		record = recordSet.get(10);// 10=votagePerCell
+		if (log.isLoggable(Level.FINE))
+			log.log(Level.FINE, "start data calculation for record = " + record.getName()); //$NON-NLS-1$
+		record.setDisplayable(false);
+		record.clear();
+		recordVoltage = recordSet.get(0); // 0=voltage
+		property = record.getProperty(MeasurementPropertyTypes.NUMBER_CELLS.value());
+		int numberCells = property != null ? Integer.valueOf(property.getValue()) : 4;
+		for (int i = 0; i < recordVoltage.size(); i++) {
+			record.add(Double.valueOf(recordVoltage.get(i) / (double)numberCells).intValue());
+			if (log.isLoggable(Level.FINEST)) log.log(Level.FINEST, "adding value = " + record.get(i)); //$NON-NLS-1$
+		}
+		if (recordVoltage.isDisplayable()) {
+			record.setDisplayable(true);
+		}
+
+		this.updateVisibilityStatus(recordSet, true);
 		this.application.updateStatisticsData();
 	}
 
@@ -394,26 +452,26 @@ public class UniTest2 extends DeviceConfiguration implements IDevice {
 			// since actual record names can differ from device configuration measurement names, match by ordinal
 			record = recordSet.get(i);
 			measurement = this.getMeasurement(channelConfigNumber, i);
-			log.log(Level.FINE, record.getName() + " = " + measurementNames[i]); //$NON-NLS-1$
+			log.log(Level.OFF, record.getName() + " = " + measurementNames[i]); //$NON-NLS-1$
 
 			// update active state and displayable state if configuration switched with other names
 			if (record.isActive() != measurement.isActive()) {
 				record.setActive(measurement.isActive());
 				record.setVisible(measurement.isActive());
 				record.setDisplayable(measurement.isActive());
-				log.log(Level.FINE, "switch " + record.getName() + " to " + measurement.isActive()); //$NON-NLS-1$ //$NON-NLS-2$
+				log.log(Level.OFF, "switch " + record.getName() + " to " + measurement.isActive()); //$NON-NLS-1$ //$NON-NLS-2$
 			}
 			if (includeReasonableDataCheck) {
-				record.setDisplayable(record.hasReasonableData() && measurement.isActive());
-				log.log(Level.FINE, record.getName() + " ! hasReasonableData "); //$NON-NLS-1$
+				record.setDisplayable(record.hasReasonableData() && (measurement.isActive() || measurement.isCalculation()));
+				log.log(Level.OFF, record.getName() + " ! hasReasonableData "); //$NON-NLS-1$
 			}
 
 			if (record.isActive() && record.isDisplayable()) {
-				log.log(Level.FINE, "add to displayable counter: " + record.getName()); //$NON-NLS-1$
+				log.log(Level.OFF, "add to displayable counter: " + record.getName()); //$NON-NLS-1$
 				++displayableCounter;
 			}
 		}
-		log.log(Level.FINER, "displayableCounter = " + displayableCounter); //$NON-NLS-1$
+		log.log(Level.OFF, "displayableCounter = " + displayableCounter); //$NON-NLS-1$
 		recordSet.setConfiguredDisplayable(displayableCounter);
 	}
 
